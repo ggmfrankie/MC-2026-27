@@ -1,0 +1,8 @@
+CompileFlags:
+  BuiltinHeaders: QueryDriver
+  Add: [
+    -Wno-unknown-attributes,
+#    -nobuiltininc
+  ]
+  Compiler: arm-none-eabi-gcc
+

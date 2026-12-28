@@ -1,0 +1,19 @@
+{
+    "files.associations": {
+        "driverlib.h": "c",
+        "dl_gpio.h": "c",
+        "dl_common.h": "c",
+        "dl_i2c.h": "c",
+        "dl_interrupt.h": "c",
+        "mspm0g350x.h": "c",
+        "hw_iomux.h": "c",
+        "core_cm0plus.h": "c",
+        "hw_adc12.h": "c",
+        "hw_gpio.h": "c",
+        "mspm0g3507.h": "c",
+        "hw_cpuss.h": "c",
+        "core.h": "c"
+    },
+    "cortex-debug.variableUseNaturalFormat": false,
+    "cortex-debug.gdbPath.linux": "/usr/bin/gdb"
+}

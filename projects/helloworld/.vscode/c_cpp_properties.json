@@ -1,0 +1,21 @@
+{
+    "configurations": [
+        {
+            "name": "arm-none-eabi",
+            "includePath": [
+                "${workspaceFolder}/src/**",
+                "${workspaceFolder}/../../include",
+                "${workspaceFolder}/../../include/CMSIS",
+                "${workspaceFolder}/../../include/mspm0"
+            ],
+            "defines": [
+                "__MSPM0G3507__",
+                "gcc"
+            ],
+            "compilerPath": "arm-none-eabi-gcc",
+            "cStandard": "gnu11",
+            "intelliSenseMode": "gcc-arm"
+        }
+    ],
+    "version": 4
+}
