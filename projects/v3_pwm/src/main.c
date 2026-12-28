@@ -1,6 +1,7 @@
 #include "mspm0/core.h"
 #include "mspm0/mspm0g.h"
 #include <assert.h>
+#include <stdio.h>
 
 #define bit(num) (1 << (num))
 
@@ -50,9 +51,15 @@ typedef struct {
         int offset;
 } Connection;
 
+typedef struct {
+        Connection connection;
+        uint8_t value;
+} Led;
+
 #define newConnection(value, offset) (Connection){value, bit(offset), offset}
 
 const Connection LED_R = newConnection(PINCM_PB4, 4);
+
 const Connection LED_G = newConnection(PINCM_PB20, 20);
 const Connection LED_B = newConnection(PINCM_PB13, 13);
 
@@ -60,6 +67,12 @@ const Connection ENCODER_A = newConnection(PINCM_PA26, 26);
 const Connection ENCODER_B = newConnection(PINCM_PA25, 25);
 
 const Connection ENCODER_BUTTON = newConnection(PINCM_PA24, 24);
+
+Led Leds[] = {
+        (Led){LED_R},
+        (Led){LED_G},
+        (Led){LED_B}
+};
 
 int getCurrentSystick() {
         return SYSTICK->VAL & (0x00ffffff);
@@ -93,7 +106,7 @@ void GPIO_init() {
         NVIC->ISER = bit(1);
         //NVIC->ICPR = 1;
 
-        GPIOA->POLARITY31_16 = (2 << ((ENCODER_A.offset - 16)*2));
+        GPIOA->POLARITY31_16 = (2 << ((ENCODER_A.offset - 16)*2)) | (2 << ((ENCODER_BUTTON.offset - 16)*2));
 }
 
 int main()
@@ -116,25 +129,15 @@ static struct {
 
 static struct {
         uint32_t tickCountLast;
-        uint8_t redSteps;
-        uint8_t greenSteps;
-        uint8_t blueSteps;
-        const uint8_t end;
-
-        uint8_t* currentColor;
-} encoder = {
-        .redSteps = 0,
-        .blueSteps = 0,
-        .greenSteps = 0,
-        .currentColor = &encoder.redSteps
-};
+        uint8_t index;
+        uint32_t mask;
+} encoder = { 0 };
 
 static struct {
         uint32_t tickCountLast;
         uint32_t heldTickCount;
 } button = {
-        .tickCountLast = 0,
-        .heldTickCount = 0
+        0
 };
 
 void irq_handler_systick()
@@ -142,8 +145,8 @@ void irq_handler_systick()
         timer.tickCount++;
         uint32_t currTick = timer.tickCount % 256;
 
-        if (currTick == 0) GPIOB->DOUT |= LED_R.mask;
-        if (currTick == *encoder.currentColor) GPIOB->DOUT &= ~LED_R.mask;
+        if (currTick == 0) GPIOB->DOUT |= Leds[encoder.index].connection.mask;
+        if (currTick == Leds[encoder.index].value) GPIOB->DOUT &= ~Leds[encoder.index].connection.mask;
 }
 
 #define clamp(x, lo, hi) (x < lo ? lo : (x > hi ? hi : x));
@@ -151,34 +154,39 @@ void irq_handler_systick()
 void irq_handler_group1()
 {
         if (CPUSS->INTGRP[1].IIDX != 1) return;
+
         if (GPIOA->CPU_INT.MIS & ENCODER_A.mask) {
                 if (timer.tickCount < encoder.tickCountLast + timer.DEBOUNCE_TIME) return;
 
                 uint32_t direction = ~GPIOA->DIN & ENCODER_B.mask;
                 
-                *encoder.currentColor += direction ? -1 : +1;
-                *encoder.currentColor = clamp(*encoder.currentColor , 0, 255);
+                int32_t oldColor = Leds[encoder.index].value;
+                int32_t newColor = oldColor + (direction ? -1 : +1);
+
+                uint8_t clamped = clamp(newColor , 0, 255);
+                
+                Leds[encoder.index].value = clamped;
 
                 GPIOA->CPU_INT.ICLR = ENCODER_A.mask;
                 encoder.tickCountLast = timer.tickCount;
         }
 
-        if(GPIOA->CPU_INT.MIS | ENCODER_BUTTON.mask) {
+        if (GPIOA->CPU_INT.MIS & ENCODER_BUTTON.mask) {
                 if (timer.tickCount < button.tickCountLast + timer.DEBOUNCE_TIME) return;
+                button.tickCountLast = timer.tickCount;
 
-                while (GPIOA->DIN & ENCODER_BUTTON.mask) button.heldTickCount++;
+                while (~GPIOA->DIN & ENCODER_BUTTON.mask) 
+                        button.heldTickCount = timer.tickCount;
 
-                if (button.heldTickCount > 10000) {
-                        encoder.redSteps = 0;
-                        encoder.greenSteps = 0;
-                        encoder.blueSteps = 0;
+                if (button.heldTickCount - button.tickCountLast > 1000000000000) {
+                        Leds[0].value = 0;
+                        Leds[1].value = 0;
+                        Leds[2].value = 0;
                 } else {
-                        ++encoder.currentColor;
-                        if (encoder.currentColor == &encoder.end) encoder.currentColor = &encoder.redSteps;
+                        ++encoder.index;
+                        encoder.index %= 3;
                 }
                 GPIOA->CPU_INT.ICLR = ENCODER_BUTTON.mask;
-                button.tickCountLast = timer.tickCount;
+                
         }
-
-        
 }
