@@ -39,12 +39,6 @@ typedef enum {
         Systick_countFlag = bit(16)
 } SystickInit;
 
-typedef enum {
-        Encoder_fallingEdge = 0x2U,
-
-} Encoder;
-
-
 typedef struct {
         int index;
         int mask;
@@ -92,6 +86,8 @@ void GPIO_init() {
         setSystickPeriodUs(100);
 
         IOMUX->PINCM[LED_R.index] = IOMods.GPIO | IOMods.ENABLE_PERIPHERAL;
+        IOMUX->PINCM[LED_G.index] = IOMods.GPIO | IOMods.ENABLE_PERIPHERAL;
+        IOMUX->PINCM[LED_B.index] = IOMods.GPIO | IOMods.ENABLE_PERIPHERAL;
 
         IOMUX->PINCM[ENCODER_A.index] = IOMods.GPIO | IOMods.ENABLE_PERIPHERAL | IOMods.ENABLE_INPUT;
         IOMUX->PINCM[ENCODER_B.index] = IOMods.GPIO | IOMods.ENABLE_PERIPHERAL | IOMods.ENABLE_INPUT;
@@ -125,12 +121,9 @@ static struct {
         const uint32_t DEBOUNCE_TIME;
 } timer = {.tickCount = 0, .DEBOUNCE_TIME = 50};
 
-
-
 static struct {
         uint32_t tickCountLast;
         uint8_t index;
-        uint32_t mask;
 } encoder = { 0 };
 
 static struct {
@@ -163,7 +156,10 @@ void irq_handler_group1()
                 int32_t oldColor = Leds[encoder.index].value;
                 int32_t newColor = oldColor + (direction ? -1 : +1);
 
-                uint8_t clamped = clamp(newColor , 0, 255);
+                // Branchless
+                //newColor = oldColor + (-1 + !!direction * 2);
+
+                uint8_t clamped = clamp(newColor, 0, 255);
                 
                 Leds[encoder.index].value = clamped;
 

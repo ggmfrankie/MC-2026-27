@@ -3,13 +3,14 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include "Utils.h"
 
 
 int main()
 {
         /* Enable GPIO ports */
-        GPIOA->PWREN = 0x26000001;
-        GPIOB->PWREN = 0x26000001;
+        enableGPIO();
+        enableSystick(100);
 
         return 0;
 }
