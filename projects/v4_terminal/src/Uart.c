@@ -52,7 +52,7 @@ void Uart_init() {
 }
 
 void Uart_putChar(char c) {
-    // Wait for space
+    // Wait for space in queue
     while (UART0->STATUS & UART.status.OUT_QUEUE_FULL) asm ("nop");
     *UART.outData = c;
 }
