@@ -3,9 +3,5 @@
 //
 
 #pragma once
-#include <stddef.h>
-
-#include "CStrView.h"
-#include "Uart.h"
 
 void Terminal_run();

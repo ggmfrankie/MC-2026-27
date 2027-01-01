@@ -53,7 +53,6 @@ typedef struct {
 #define newConnection(value, offset) (Connection){value, bit(offset), offset}
 
 const Connection LED_R = newConnection(PINCM_PB4, 4);
-
 const Connection LED_G = newConnection(PINCM_PB20, 20);
 const Connection LED_B = newConnection(PINCM_PB13, 13);
 
@@ -171,6 +170,7 @@ void irq_handler_group1()
                 if (timer.tickCount < button.tickCountLast + timer.DEBOUNCE_TIME) return;
                 button.tickCountLast = timer.tickCount;
 
+                //☠️
                 while (~GPIOA->DIN & ENCODER_BUTTON.mask) 
                         button.heldTickCount = timer.tickCount;
 

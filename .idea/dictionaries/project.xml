@@ -2,6 +2,10 @@
   <dictionary name="project">
     <words>
       <w>Systick</w>
+      <w>ledset</w>
+      <w>rgbclear</w>
+      <w>rgbset</w>
+      <w>systick</w>
     </words>
   </dictionary>
 </component>

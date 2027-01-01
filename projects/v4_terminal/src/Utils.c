@@ -34,3 +34,8 @@ void enableAsButton(const Connection* connection) {
         GPIOA->POLARITY15_0  |= (Polarity_fallingEdge << ((connection->offset)*2));
     }
 }
+
+void enableAsOutput(const Connection* connection) {
+    IOMUX->PINCM[connection->index] = IOMods.GPIO | IOMods.ENABLE_PERIPHERAL;
+    GPIOB->DOE |= connection->mask;
+}

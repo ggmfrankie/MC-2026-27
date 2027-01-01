@@ -60,3 +60,4 @@ typedef struct {
 void enableGPIO();
 void enableSystick(int intervalUs);
 void enableAsButton(const Connection* connection);
+void enableAsOutput(const Connection* connection);
