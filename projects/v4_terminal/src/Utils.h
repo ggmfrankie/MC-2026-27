@@ -7,7 +7,7 @@
 #define bit(num) (1 << (num))
 #include <stdint.h>
 
-const int GPIO_enable = 0x26000001;
+enum { GPIO_enable = 0x26000001 };
 
 typedef enum {
     IOMod_gpio = 1,
@@ -17,29 +17,13 @@ typedef enum {
     IOMod_enablePullDown = (1 << 16),
 } IOMod;
 
-const struct {
-    int GPIO;
-    int ENABLE_PERIPHERAL;
-    int ENABLE_INPUT;
-    int ENABLE_PULL_UP;
-    int ENABLE_PULL_DOWN;
-
-    int BUTTON_DEFAULT;
-} IOMods = {
-    IOMod_gpio,
-    IOMod_enablePeripheral,
-    IOMod_enableInput,
-    IOMod_enablePullUp,
-    IOMod_enablePullDown,
-    IOMod_gpio | IOMod_enablePeripheral | IOMod_enableInput | IOMod_enablePullUp
-};
-
 typedef enum {
     Systick_enable = bit(0),
     Systick_clockSourceProcessor = bit(2),
     Systick_enableInterrupt = bit(1),
     Systick_countFlag = bit(16)
 } SystickInit;
+
 typedef enum {
     Polarity_fallingEdge = 0x2U,
 } Polarity;

@@ -8,9 +8,9 @@
 #include "Uart.h"
 #include "Utils.h"
 
-const Connection LED_R = newConnection(PINCM_PB4, 4);
-const Connection LED_G = newConnection(PINCM_PB20, 20);
-const Connection LED_B = newConnection(PINCM_PB13, 13);
+constexpr Connection LED_R = newConnection(PINCM_PB4, 4);
+constexpr Connection LED_G = newConnection(PINCM_PB20, 20);
+constexpr Connection LED_B = newConnection(PINCM_PB13, 13);
 
 int main() {
         /* Enable GPIO ports */

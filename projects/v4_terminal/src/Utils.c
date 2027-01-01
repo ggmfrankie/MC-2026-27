@@ -6,14 +6,13 @@
 
 #include "mspm0/core.h"
 #include "mspm0/mspm0g.h"
-
 void enableGPIO() {
     GPIOA->PWREN = GPIO_enable;
     GPIOB->PWREN = GPIO_enable;
 }
 
 static void setSystickPeriodUs(const int us) {
-    const float frequency = 32000000.f;
+    constexpr float frequency = 32000000.f;
 
     SYSTICK->LOAD = (int)((float)us * 1e-6f * frequency);
 }
@@ -24,7 +23,7 @@ void enableSystick(const int intervalUs) {
 }
 
 void enableAsButton(const Connection* connection) {
-    IOMUX->PINCM[connection->index] |= IOMods.BUTTON_DEFAULT;
+    IOMUX->PINCM[connection->index] |= IOMod_gpio | IOMod_enablePeripheral | IOMod_enableInput | IOMod_enablePullUp;
 
     GPIOA->CPU_INT.IMASK |= connection->mask;
 
@@ -36,6 +35,6 @@ void enableAsButton(const Connection* connection) {
 }
 
 void enableAsOutput(const Connection* connection) {
-    IOMUX->PINCM[connection->index] = IOMods.GPIO | IOMods.ENABLE_PERIPHERAL;
+    IOMUX->PINCM[connection->index] = IOMod_gpio | IOMod_enablePeripheral;
     GPIOB->DOE |= connection->mask;
 }

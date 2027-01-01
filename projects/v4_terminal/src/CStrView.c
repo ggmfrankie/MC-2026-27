@@ -7,7 +7,7 @@
 #include <assert.h>
 #include <string.h>
 
-bool CStrView_equals(CStrView a, CStrView b) {
+bool CStrView_equals(const CStrView a, const CStrView b) {
     if (a.size != b.size) return false;
     return memcmp(a.data, b.data, sizeof(*a.data) * a.size) == 0;
 }
@@ -29,20 +29,20 @@ size_t CStrView_findFirst(const CStrView sv, const char c) {
     return SIZE_MAX;
 }
 
-CStrView CStrView_substr(CStrView sv, size_t start, size_t len) {
+CStrView CStrView_substr(const CStrView sv, const size_t start, const size_t len) {
     assert(start <= len && len <= sv.size);
 
     return (CStrView) {sv.data + start, len};
 }
 
-void CStrView_removePrefix(CStrView* sv, size_t len) {
+void CStrView_removePrefix(CStrView* sv, const size_t len) {
     assert(len <= sv->size);
 
     sv->data += len;
     sv->size -= len;
 }
 
-size_t CStrView_splitChar(CStrView sv, char delim, size_t n, CStrView buf[n]) {
+size_t CStrView_splitChar(const CStrView sv, const char delim, const size_t n, CStrView buf[static n]) {
     size_t index = 0;
     for (const char *curr = sv.data, *start = curr, *const end = curr + sv.size; curr < end; curr++) {
         const size_t currLen = curr - start;

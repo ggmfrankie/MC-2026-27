@@ -60,7 +60,9 @@ void Terminal_run() {
 
     CStrView tokens[16];
     while (true) {
-        const size_t len = Uart_readLine(sizeof buf, buf);
+        Uart_putString("Hello uwu\r\n");
+        continue;
+        const size_t len = Uart_readLine(carrSize(buf), buf);
 
         const CStrView line = {.data = buf, .size = len};
 

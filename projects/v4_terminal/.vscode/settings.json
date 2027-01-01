@@ -15,4 +15,5 @@
         "core.h": "c"
     },
     "cortex-debug.variableUseNaturalFormat": false,
+    "cortex-debug.gdbPath.linux": "/usr/bin/gdb"
 }
